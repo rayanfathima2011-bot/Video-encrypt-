@@ -1,0 +1,19 @@
+{
+  "name": "வீடியோ லாக்கர் (AES-256)",
+  "short_name": "Video Lock",
+  "description": "100% ஆஃப்லைன் AES-256-GCM வீடியோ என்கிரிப்ஷன் மற்றும் பிளேயர்.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#134e4a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
