@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#134e4a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>வீடியோ லாக்கர் — AES-256 பாதுகாப்பான வீடியோ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --accent: #0369a1;
+      --accent-dark: #075985;
+      --accent-soft: #f0f9ff;
+      --danger: #e11d48;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #78350f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Tamil', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+    header {
+      background: #134e4a;
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0f766e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 11px;
+      color: #99f6e4;
+    }
+    nav {
+      display: flex;
+      background: rgba(0,0,0,0.25);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #ccfbf1;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: #134e4a;
+    }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .banner {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #134e4a;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .banner-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      background: #f8fafc;
+      transition: 0.15s;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger-soft {
+      background: #fff1f2;
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 11px 40px 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 6px;
+    }
+    .meter-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: 0.25s;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .progress-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    video {
+      width: 100%;
+      max-height: 420px;
+      border-radius: 12px;
+      background: #000;
+      margin-top: 10px;
+    }
+    .toast-box {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      width: 92%;
+      max-width: 420px;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      margin-top: 8px;
+    }
+    .toast-ok { background: #0f766e; }
+    .toast-err { background: #e11d48; }
+    .toast-info { background: #1e293b; }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1>வீடியோ லாக்கர் (AES-256)</h1>
+          <p>100% ஆஃப்லைன் &bull; தரம் குறையாத என்கிரிப்ஷன்</p>
+        </div>
+      </div>
+      <nav>
+        <button id="tabBtnLock" type="button" class="tab-btn active">வீடியோ பூட்டு</button>
+        <button id="tabBtnUnlock" type="button" class="tab-btn">வீடியோ திற</button>
+        <button id="tabBtnGuide" type="button" class="tab-btn">வழிமுறைகள்</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="toastContainer" class="toast-box"></div>
+
+  <main>
+    <!-- TAB 1: ENCRYPT VIDEO -->
+    <section id="panelLock" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="banner">
+        <svg width="20" height="20" style="flex-shrink:0; margin-top:2px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <div>
+          <strong>100% ஆஃப்லைன் AES-256-GCM பாதுகாப்பு:</strong> எந்த இணையமும் சர்வரும் இல்லாமல் உங்கள் மொபைல் பிரவுசரிலேயே வீடியோ அசல் தரத்தில் பூட்டப்படும்.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1. வீடியோவைத் தேர்ந்தெடுக்கவும்</h2>
+        <div id="lockDropZone" class="dropzone">
+          <input id="lockFileInput" type="file" accept="video/*,*/*" class="hidden" />
+          <p id="lockFileLabel" style="margin:0 0 12px 0; font-size:13px; color:#475569;">MP4, MKV, MOV போன்ற வீடியோ கோப்பைத் தேர்வு செய்யவும் (பரிந்துரை: 300 MB வரை)</p>
+          <button id="btnPickLockFile" type="button" class="btn btn-outline">வீடியோ கோப்பைத் தேர்ந்தெடு</button>
+        </div>
+        <div id="sizeWarnBanner" class="banner banner-warn hidden" style="margin-top:12px;">
+          <span><strong>கவனத்திற்கு:</strong> இந்தக் கோப்பு 300 MB-ஐ விடப் பெரியது. மொபைல் பிரவுசர் மெமரி (RAM) போதாமல் போகலாம்; சிறிய வீடியோக்களுக்கு இது சிறப்பாகச் செயல்படும்.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. பாஸ்வேர்ட் அமைக்கவும்</h2>
+        <div class="grid-2">
+          <div>
+            <label for="lockPwd">புதிய பாஸ்வேர்ட்</label>
+            <div class="input-wrap">
+              <input id="lockPwd" type="password" placeholder="குறைந்தது 4 எழுத்துகள்" />
+              <button id="toggleLockPwd" type="button" class="eye-btn" aria-label="Show password">👁️</button>
+            </div>
+            <div class="meter-track"><div id="pwdBar" class="meter-fill"></div></div>
+            <div id="pwdHint" class="hint">வலுவான பாஸ்வேர்டை உள்ளிடவும்</div>
+          </div>
+          <div>
+            <label for="lockPwdConfirm">பாஸ்வேர்டை உறுதிப்படுத்துக</label>
+            <div class="input-wrap">
+              <input id="lockPwdConfirm" type="password" placeholder="மீண்டும் உள்ளிடவும்" />
+            </div>
+            <div id="pwdMatch" class="hint"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <button id="btnEncryptVideo" type="button" class="btn btn-primary">
+          🔒 AES-256 மூலம் பூட்டு &amp; பதிவிறக்கு (.vlock)
+        </button>
+
+        <div id="lockProgressBox" class="progress-box hidden">
+          <div class="progress-head">
+            <span id="lockProgressText">என்கிரிப்ட் செய்யப்படுகிறது...</span>
+            <span id="lockProgressPct">0%</span>
+          </div>
+          <div class="meter-track" style="margin-top:0;"><div id="lockProgressBar" class="meter-fill" style="background:#0f766e;"></div></div>
+        </div>
+
+        <div id="lockResultBox" class="card hidden" style="margin-top:12px; background:#f0fdfa; border-color:#5eead4;">
+          <h2 style="color:#134e4a; margin-bottom:6px;">வீடியோ பாதுகாப்பாகப் பூட்டப்பட்டது!</h2>
+          <p id="lockResultMeta" style="font-size:12px; color:#115e59; margin:0 0 12px 0;"></p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button id="btnSaveToFolder" type="button" class="btn btn-accent">📁 குறிப்பிட்ட போல்டரில் சேமி (Choose Folder / Share)</button>
+            <a id="lockDownloadLink" href="#" download="locked_video.vlock" class="btn btn-primary">⬇️ Downloads-இல் பதிவிறக்கு (.vlock)</a>
+          </div>
+          <p style="font-size:11px; color:#115e59; margin:10px 0 0 0;">குறிப்பு: Downloads-இல் கோப்பு தெரியவில்லை என்றால், மேலே உள்ள <strong>குறிப்பிட்ட போல்டரில் சேமி</strong> பொத்தானை அழுத்தி Files / Google Drive வழியாக நீங்கள் விரும்பும் போல்டரைத் தேர்ந்தெடுக்கவும்.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DECRYPT & PLAY VIDEO -->
+    <section id="panelUnlock" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="banner" style="background:var(--accent-soft); border-color:#bae6fd; color:#0c4a6e;">
+        <div>
+          <strong>பூட்டப்பட்ட வீடியோவைத் திறக்க:</strong> <code>.vlock</code> கோப்பையும் பாஸ்வேர்டையும் கொடுத்தால், அசல் வீடியோ இங்கேயே பிளே ஆகும் அல்லது பதிவிறக்கிக் கொள்ளலாம்.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1. பூட்டப்பட்ட (.vlock) கோப்பைத் தேர்ந்தெடுக்கவும்</h2>
+        <div id="unlockDropZone" class="dropzone">
+          <input id="unlockFileInput" type="file" accept=".vlock,.enc,*/*" class="hidden" />
+          <p id="unlockFileLabel" style="margin:0 0 12px 0; font-size:13px; color:#475569;">முன்பு பூட்டிய <code>.vlock</code> கோப்பைத் தேர்வு செய்யவும்</p>
+          <button id="btnPickUnlockFile" type="button" class="btn btn-outline">பூட்டப்பட்ட கோப்பைத் தேர்ந்தெடு</button>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="unlockPwd">பாஸ்வேர்ட்</label>
+          <div class="input-wrap">
+            <input id="unlockPwd" type="password" placeholder="பூட்டும்போது கொடுத்த பாஸ்வேர்ட்" />
+            <button id="toggleUnlockPwd" type="button" class="eye-btn" aria-label="Show password">👁️</button>
+          </div>
+        </div>
+
+        <button id="btnDecryptVideo" type="button" class="btn btn-accent" style="margin-top:14px;">
+          🔓 வீடியோவைத் திறந்து பார்
+        </button>
+
+        <div id="unlockProgressBox" class="progress-box hidden">
+          <div class="progress-head">
+            <span id="unlockProgressText">டிக்ரிப்ட் செய்யப்படுகிறது...</span>
+            <span id="unlockProgressPct">0%</span>
+          </div>
+          <div class="meter-track" style="margin-top:0;"><div id="unlockProgressBar" class="meter-fill" style="background:#0369a1;"></div></div>
+        </div>
+      </div>
+
+      <div id="unlockResultBox" class="card hidden">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <h2 id="unlockedTitle" style="margin-bottom:2px;">திறக்கப்பட்ட வீடியோ</h2>
+            <p id="unlockedMeta" style="font-size:12px; color:#64748b; margin:0;"></p>
+          </div>
+          <button id="btnClearUnlocked" type="button" class="btn btn-danger-soft" style="min-height:36px; padding:6px 12px; font-size:12px;">
+            திரையிலிருந்து நீக்கு
+          </button>
+        </div>
+
+        <video id="videoPlayer" controls playsinline></video>
+
+        <a id="unlockDownloadLink" href="#" download="video.mp4" class="btn btn-primary" style="margin-top:12px;">
+          அசல் வீடியோவைப் பதிவிறக்கு
+        </a>
+      </div>
+    </section>
+
+    <!-- TAB 3: GUIDE -->
+    <section id="panelGuide" class="hidden">
+      <div class="card" style="display:flex; flex-direction:column; gap:12px; font-size:13px; color:#334155;">
+        <h2>பயன்படுத்தும் வழிமுறைகள்</h2>
+        <div style="padding:12px; background:#f8fafc; border-radius:12px; border:1px solid var(--border);">
+          <strong style="color:#0f766e;">1. இணையம் இல்லாமல் (Offline HTML):</strong>
+          <p style="margin:6px 0 0 0;">இந்த ஒற்றை HTML கோப்பில் வெளிப்புற நூலகங்கள் எதுவும் இல்லை. எனவே இணையம் இல்லாமலேயே உங்கள் மொபைல் பிரவுசரில் எப்போதும் வேலை செய்யும்.</p>
+        </div>
+        <div style="padding:12px; background:#f8fafc; border-radius:12px; border:1px solid var(--border);">
+          <strong style="color:#0f766e;">2. தரம் &amp; பாதுகாப்பு:</strong>
+          <p style="margin:6px 0 0 0;">வீடியோவின் அசல் கோப்புப் பெயர் மற்றும் தரவு முழுவதும் <strong>AES-256-GCM (PBKDF2 2,00,000 சுற்றுகள்)</strong> மூலம் என்கிரிப்ட் செய்யப்படுவதால், பாஸ்வேர்ட் இல்லாமல் கோப்பின் விவரத்தைக்கூட யாராலும் பார்க்க முடியாது.</p>
+        </div>
+        <div style="padding:12px; background:#fffbeb; border-radius:12px; border:1px solid #fde68a; color:#78350f;">
+          <strong>முக்கிய குறிப்பு:</strong> பாஸ்வேர்டை மறந்துவிட்டால் வீடியோவை மீட்டெடுக்க முடியாது. மேலும், <code>.vlock</code> கோப்பைத் திறந்து பார்த்த பிறகே மூல வீடியோவை கேலரியிலிருந்து நீக்கவும்.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    AES-256-GCM வீடியோ லாக்கர் &bull; 100% ஆஃப்லைன் (உங்கள் சாதனத்திலேயே இயங்கும்)
+  </footer>
+
+  <script>
+    (function () {
+      const MAGIC = new Uint8Array([86, 76, 75, 50, 53, 54, 48, 49]); // "VLK25601"
+      const PBKDF2_ITERS = 200000;
+
+      const state = {
+        lockFile: null,
+        unlockFile: null,
+        lastLockUrl: null,
+        lastLockBlob: null,
+        lastLockName: 'locked_video.vlock',
+        lastUnlockUrl: null
+      };
+
+      const tabBtnLock = document.getElementById('tabBtnLock');
+      const tabBtnUnlock = document.getElementById('tabBtnUnlock');
+      const tabBtnGuide = document.getElementById('tabBtnGuide');
+      const panelLock = document.getElementById('panelLock');
+      const panelUnlock = document.getElementById('panelUnlock');
+      const panelGuide = document.getElementById('panelGuide');
+
+      const lockDropZone = document.getElementById('lockDropZone');
+      const lockFileInput = document.getElementById('lockFileInput');
+      const btnPickLockFile = document.getElementById('btnPickLockFile');
+      const lockFileLabel = document.getElementById('lockFileLabel');
+      const sizeWarnBanner = document.getElementById('sizeWarnBanner');
+      const lockPwd = document.getElementById('lockPwd');
+      const lockPwdConfirm = document.getElementById('lockPwdConfirm');
+      const toggleLockPwd = document.getElementById('toggleLockPwd');
+      const pwdBar = document.getElementById('pwdBar');
+      const pwdHint = document.getElementById('pwdHint');
+      const pwdMatch = document.getElementById('pwdMatch');
+      const btnEncryptVideo = document.getElementById('btnEncryptVideo');
+      const lockProgressBox = document.getElementById('lockProgressBox');
+      const lockProgressText = document.getElementById('lockProgressText');
+      const lockProgressPct = document.getElementById('lockProgressPct');
+      const lockProgressBar = document.getElementById('lockProgressBar');
+      const lockResultBox = document.getElementById('lockResultBox');
+      const lockResultMeta = document.getElementById('lockResultMeta');
+      const lockDownloadLink = document.getElementById('lockDownloadLink');
+      const btnSaveToFolder = document.getElementById('btnSaveToFolder');
+
+      const unlockDropZone = document.getElementById('unlockDropZone');
+      const unlockFileInput = document.getElementById('unlockFileInput');
+      const btnPickUnlockFile = document.getElementById('btnPickUnlockFile');
+      const unlockFileLabel = document.getElementById('unlockFileLabel');
+      const unlockPwd = document.getElementById('unlockPwd');
+      const toggleUnlockPwd = document.getElementById('toggleUnlockPwd');
+      const btnDecryptVideo = document.getElementById('btnDecryptVideo');
+      const unlockProgressBox = document.getElementById('unlockProgressBox');
+      const unlockProgressText = document.getElementById('unlockProgressText');
+      const unlockProgressPct = document.getElementById('unlockProgressPct');
+      const unlockProgressBar = document.getElementById('unlockProgressBar');
+      const unlockResultBox = document.getElementById('unlockResultBox');
+      const unlockedTitle = document.getElementById('unlockedTitle');
+      const unlockedMeta = document.getElementById('unlockedMeta');
+      const videoPlayer = document.getElementById('videoPlayer');
+      const unlockDownloadLink = document.getElementById('unlockDownloadLink');
+      const btnClearUnlocked = document.getElementById('btnClearUnlocked');
+      const toastContainer = document.getElementById('toastContainer');
+
+      function showToast(msg, type) {
+        const el = document.createElement('div');
+        el.className = 'toast ' + (type === 'error' ? 'toast-err' : type === 'ok' ? 'toast-ok' : 'toast-info');
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function formatSize(bytes) {
+        if (!bytes) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(0) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+      }
+
+      function switchTab(name) {
+        panelLock.classList.toggle('hidden', name !== 'lock');
+        panelUnlock.classList.toggle('hidden', name !== 'unlock');
+        panelGuide.classList.toggle('hidden', name !== 'guide');
+        tabBtnLock.classList.toggle('active', name === 'lock');
+        tabBtnUnlock.classList.toggle('active', name === 'unlock');
+        tabBtnGuide.classList.toggle('active', name === 'guide');
+      }
+      tabBtnLock.addEventListener('click', () => switchTab('lock'));
+      tabBtnUnlock.addEventListener('click', () => switchTab('unlock'));
+      tabBtnGuide.addEventListener('click', () => switchTab('guide'));
+
+      // File pickers
+      btnPickLockFile.addEventListener('click', () => lockFileInput.click());
+      lockFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          selectLockFile(e.target.files[0]);
+          lockFileInput.value = '';
+        }
+      });
+      lockDropZone.addEventListener('dragover', (e) => { e.preventDefault(); lockDropZone.classList.add('dragover'); });
+      lockDropZone.addEventListener('dragleave', () => lockDropZone.classList.remove('dragover'));
+      lockDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        lockDropZone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) selectLockFile(e.dataTransfer.files[0]);
+      });
+
+      function selectLockFile(file) {
+        state.lockFile = file;
+        lockFileLabel.textContent = `${file.name} (${formatSize(file.size)})`;
+        lockFileLabel.style.fontWeight = '700';
+        lockFileLabel.style.color = '#0f766e';
+        sizeWarnBanner.classList.toggle('hidden', file.size <= 300 * 1024 * 1024);
+        lockResultBox.classList.add('hidden');
+      }
+
+      btnPickUnlockFile.addEventListener('click', () => unlockFileInput.click());
+      unlockFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          selectUnlockFile(e.target.files[0]);
+          unlockFileInput.value = '';
+        }
+      });
+      unlockDropZone.addEventListener('dragover', (e) => { e.preventDefault(); unlockDropZone.classList.add('dragover'); });
+      unlockDropZone.addEventListener('dragleave', () => unlockDropZone.classList.remove('dragover'));
+      unlockDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        unlockDropZone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) selectUnlockFile(e.dataTransfer.files[0]);
+      });
+
+      function selectUnlockFile(file) {
+        state.unlockFile = file;
+        unlockFileLabel.textContent = `${file.name} (${formatSize(file.size)})`;
+        unlockFileLabel.style.fontWeight = '700';
+        unlockFileLabel.style.color = '#0369a1';
+      }
+
+      toggleLockPwd.addEventListener('click', () => {
+        const next = lockPwd.type === 'password' ? 'text' : 'password';
+        lockPwd.type = next;
+        lockPwdConfirm.type = next;
+      });
+      toggleUnlockPwd.addEventListener('click', () => {
+        unlockPwd.type = unlockPwd.type === 'password' ? 'text' : 'password';
+      });
+
+      function updatePwdUi() {
+        const p = lockPwd.value;
+        const c = lockPwdConfirm.value;
+        let score = 0;
+        if (p.length >= 4) score++;
+        if (p.length >= 8) score++;
+        if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
+        if (/\d/.test(p)) score++;
+        if (/[^A-Za-z0-9]/.test(p)) score++;
+
+        if (!p) {
+          pwdBar.style.width = '0%';
+          pwdHint.textContent = 'வலுவான பாஸ்வேர்டை உள்ளிடவும்';
+        } else if (score <= 2) {
+          pwdBar.style.width = '35%';
+          pwdBar.style.background = '#e11d48';
+          pwdHint.textContent = 'பலவீனமான பாஸ்வேர்ட்';
+        } else if (score === 3) {
+          pwdBar.style.width = '68%';
+          pwdBar.style.background = '#f59e0b';
+          pwdHint.textContent = 'நடுத்தர பாதுகாப்பு';
+        } else {
+          pwdBar.style.width = '100%';
+          pwdBar.style.background = '#0f766e';
+          pwdHint.textContent = 'மிகவும் வலுவான பாஸ்வேர்ட்';
+        }
+
+        if (!c) {
+          pwdMatch.textContent = '';
+        } else if (p === c) {
+          pwdMatch.textContent = '✓ பாஸ்வேர்ட் பொருந்துகிறது';
+          pwdMatch.style.color = '#0f766e';
+        } else {
+          pwdMatch.textContent = '✕ பாஸ்வேர்ட் பொருந்தவில்லை';
+          pwdMatch.style.color = '#e11d48';
+        }
+      }
+      lockPwd.addEventListener('input', updatePwdUi);
+      lockPwdConfirm.addEventListener('input', updatePwdUi);
+
+      async function deriveAesKey(password, salt, usage) {
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(password),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: PBKDF2_ITERS, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          [usage]
+        );
+      }
+
+      btnEncryptVideo.addEventListener('click', async () => {
+        if (!window.crypto || !window.crypto.subtle) {
+          showToast('இந்த பிரவுசரில் Web Crypto API ஆதரவு இல்லை.', 'error');
+          return;
+        }
+        if (!state.lockFile) {
+          showToast('முதலில் ஒரு வீடியோவைத் தேர்ந்தெடுக்கவும்.', 'error');
+          return;
+        }
+        const pwd = lockPwd.value;
+        if (!pwd || pwd.length < 4) {
+          showToast('குறைந்தது 4 எழுத்துகள் கொண்ட பாஸ்வேர்டை உள்ளிடவும்.', 'error');
+          lockPwd.focus();
+          return;
+        }
+        if (pwd !== lockPwdConfirm.value) {
+          showToast('இரு பாஸ்வேர்டுகளும் பொருந்தவில்லை.', 'error');
+          lockPwdConfirm.focus();
+          return;
+        }
+
+        btnEncryptVideo.disabled = true;
+        lockProgressBox.classList.remove('hidden');
+        lockResultBox.classList.add('hidden');
+
+        try {
+          lockProgressText.textContent = 'வீடியோ கோப்பு வாசிக்கப்படுகிறது...';
+          lockProgressPct.textContent = '25%';
+          lockProgressBar.style.width = '25%';
+
+          const fileBuf = await state.lockFile.arrayBuffer();
+          const fileBytes = new Uint8Array(fileBuf);
+
+          const meta = JSON.stringify({
+            name: state.lockFile.name,
+            type: state.lockFile.type || 'video/mp4'
+          });
+          const metaBytes = new TextEncoder().encode(meta);
+
+          // Payload: [4-byte meta length][metaBytes][fileBytes]
+          const payload = new Uint8Array(4 + metaBytes.length + fileBytes.length);
+          new DataView(payload.buffer).setUint32(0, metaBytes.length, false);
+          payload.set(metaBytes, 4);
+          payload.set(fileBytes, 4 + metaBytes.length);
+
+          lockProgressText.textContent = 'AES-256-GCM என்கிரிப்ஷன் இயக்கப்படுகிறது...';
+          lockProgressPct.textContent = '65%';
+          lockProgressBar.style.width = '65%';
+          await new Promise((r) => setTimeout(r, 30));
+
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const key = await deriveAesKey(pwd, salt, 'encrypt');
+          const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payload);
+          const cipherBytes = new Uint8Array(cipherBuf);
+
+          // Output: [MAGIC 8][SALT 16][IV 12][CIPHERTEXT]
+          const outBytes = new Uint8Array(MAGIC.length + salt.length + iv.length + cipherBytes.length);
+          outBytes.set(MAGIC, 0);
+          outBytes.set(salt, MAGIC.length);
+          outBytes.set(iv, MAGIC.length + salt.length);
+          outBytes.set(cipherBytes, MAGIC.length + salt.length + iv.length);
+
+          lockProgressText.textContent = 'சேமிக்கப்படுகிறது...';
+          lockProgressPct.textContent = '100%';
+          lockProgressBar.style.width = '100%';
+
+          if (state.lastLockUrl) URL.revokeObjectURL(state.lastLockUrl);
+          const blob = new Blob([outBytes], { type: 'application/octet-stream' });
+          state.lastLockUrl = URL.createObjectURL(blob);
+
+          const outName = state.lockFile.name.replace(/\.[^/.]+$/, '') + '.vlock';
+          state.lastLockBlob = blob;
+          state.lastLockName = outName;
+          lockDownloadLink.href = state.lastLockUrl;
+          lockDownloadLink.download = outName;
+
+          const a = document.createElement('a');
+          a.href = state.lastLockUrl;
+          a.download = outName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          lockResultMeta.textContent = `${outName} • ${formatSize(blob.size)} • AES-256-GCM`;
+          lockResultBox.classList.remove('hidden');
+          showToast('வீடியோ பாதுகாப்பாகப் பூட்டப்பட்டது!', 'ok');
+        } catch (err) {
+          console.error(err);
+          showToast('என்கிரிப்ஷன் பிழை: ' + err.message, 'error');
+        } finally {
+          btnEncryptVideo.disabled = false;
+          setTimeout(() => lockProgressBox.classList.add('hidden'), 700);
+        }
+      });
+
+      btnDecryptVideo.addEventListener('click', async () => {
+        if (!state.unlockFile) {
+          showToast('முதலில் .vlock கோப்பைத் தேர்ந்தெடுக்கவும்.', 'error');
+          return;
+        }
+        const pwd = unlockPwd.value;
+        if (!pwd) {
+          showToast('பாஸ்வேர்டை உள்ளிடவும்.', 'error');
+          unlockPwd.focus();
+          return;
+        }
+
+        btnDecryptVideo.disabled = true;
+        unlockProgressBox.classList.remove('hidden');
+        unlockResultBox.classList.add('hidden');
+
+        try {
+          unlockProgressText.textContent = 'கோப்பு சரிபார்க்கப்படுகிறது...';
+          unlockProgressPct.textContent = '30%';
+          unlockProgressBar.style.width = '30%';
+
+          const buf = await state.unlockFile.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          if (bytes.length < 40) throw new Error('செல்லாத கோப்பு.');
+
+          for (let i = 0; i < MAGIC.length; i++) {
+            if (bytes[i] !== MAGIC[i]) throw new Error('இது செல்லுபடியாகும் .vlock கோப்பு அல்ல.');
+          }
+
+          const salt = bytes.slice(8, 24);
+          const iv = bytes.slice(24, 36);
+          const cipherBytes = bytes.slice(36);
+
+          unlockProgressText.textContent = 'AES-256 டிக்ரிப்ட் செய்யப்படுகிறது...';
+          unlockProgressPct.textContent = '70%';
+          unlockProgressBar.style.width = '70%';
+          await new Promise((r) => setTimeout(r, 30));
+
+          const key = await deriveAesKey(pwd, salt, 'decrypt');
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes);
+          const plainBytes = new Uint8Array(plainBuf);
+
+          const metaLen = new DataView(plainBytes.buffer).getUint32(0, false);
+          const metaJson = new TextDecoder().decode(plainBytes.slice(4, 4 + metaLen));
+          const meta = JSON.parse(metaJson);
+          const videoBytes = plainBytes.slice(4 + metaLen);
+
+          if (state.lastUnlockUrl) URL.revokeObjectURL(state.lastUnlockUrl);
+          const videoBlob = new Blob([videoBytes], { type: meta.type || 'video/mp4' });
+          state.lastUnlockUrl = URL.createObjectURL(videoBlob);
+
+          videoPlayer.src = state.lastUnlockUrl;
+          unlockedTitle.textContent = meta.name || 'Unlocked Video';
+          unlockedMeta.textContent = `அசல் அளவு: ${formatSize(videoBlob.size)} • தரம் குறையாத கோப்பு`;
+          unlockDownloadLink.href = state.lastUnlockUrl;
+          unlockDownloadLink.download = meta.name || 'unlocked_video.mp4';
+
+          unlockProgressPct.textContent = '100%';
+          unlockProgressBar.style.width = '100%';
+          unlockResultBox.classList.remove('hidden');
+          showToast('வீடியோ வெற்றிகரமாகத் திறக்கப்பட்டது!', 'ok');
+        } catch (err) {
+          console.error(err);
+          const msg = err.name === 'OperationError'
+            ? 'பாஸ்வேர்ட் தவறானது! சரியான பாஸ்வேர்டை உள்ளிடவும்.'
+            : (err.message || 'திறக்க முடியவில்லை.');
+          showToast(msg, 'error');
+        } finally {
+          btnDecryptVideo.disabled = false;
+          setTimeout(() => unlockProgressBox.classList.add('hidden'), 700);
+        }
+      });
+
+      btnSaveToFolder.addEventListener('click', async () => {
+        if (!state.lastLockBlob) {
+          showToast('முதலில் ஒரு வீடியோவைப் பூட்டவும்.', 'error');
+          return;
+        }
+        // 1. Desktop / supported browsers: pick exact folder & filename
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: state.lastLockName,
+              types: [{ description: 'Encrypted Video (.vlock)', accept: { 'application/octet-stream': ['.vlock'] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(state.lastLockBlob);
+            await writable.close();
+            showToast('நீங்கள் தேர்ந்தெடுத்த போல்டரில் சேமிக்கப்பட்டது!', 'ok');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        // 2. Mobile Android/iOS: open Share sheet to save to Files / specific folder / Drive
+        const fileObj = new File([state.lastLockBlob], state.lastLockName, { type: 'application/octet-stream' });
+        if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+          try {
+            await navigator.share({
+              files: [fileObj],
+              title: state.lastLockName
+            });
+            showToast('கோப்பு பகிர்வு / சேமிப்பு திறக்கப்பட்டது!', 'ok');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        // 3. Fallback: trigger download link
+        lockDownloadLink.click();
+        showToast('Downloads போல்டரில் சேமிக்கப்படுகிறது...', 'info');
+      });
+
+      btnClearUnlocked.addEventListener('click', () => {
+        videoPlayer.pause();
+        videoPlayer.removeAttribute('src');
+        videoPlayer.load();
+        if (state.lastUnlockUrl) {
+          URL.revokeObjectURL(state.lastUnlockUrl);
+          state.lastUnlockUrl = null;
+        }
+        unlockResultBox.classList.add('hidden');
+        showToast('வீடியோ திரையிலிருந்து நீக்கப்பட்டது', 'info');
+      });
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
